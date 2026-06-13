@@ -1,0 +1,22 @@
+{
+  "name": "smileedge",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["invoice", "contract", "ugc", "agency"],
+  "author": "Smile Edge",
+  "license": "ISC",
+  "description": "Smile Edge — Invoice & Contract Generation Automator",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "ejs": "^6.0.1",
+    "express": "^5.2.1",
+    "googleapis": "^172.0.0",
+    "nodemailer": "^8.0.9",
+    "puppeteer": "^24.43.1"
+  }
+}
