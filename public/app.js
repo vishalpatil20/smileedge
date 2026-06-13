@@ -200,13 +200,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const result = await apiCall('/api/generate-invoice', data);
       
-      showToast(`Invoice ${data.invoiceNumber} generated successfully!`, 'success');
+      showToast(`Invoice ${data.invoiceNumber} generated and downloaded!`, 'success');
       
-      if (result.email?.simulated) {
-        showToast('Email simulated (configure SMTP in .env)', 'info');
-      }
-      if (result.drive?.simulated) {
-        showToast('Drive upload simulated (configure service account)', 'info');
+      // Programmatically trigger download
+      if (result.downloadUrl) {
+        const link = document.createElement('a');
+        link.href = result.downloadUrl;
+        link.download = result.fileName || `invoice_${data.invoiceNumber}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
       }
 
       updateStatus('Ready', 'ready');
@@ -235,10 +238,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = collectContractData();
       const result = await apiCall('/api/generate-client-contract', data);
       
-      showToast(`Contract for ${data.clientName} generated successfully!`, 'success');
+      showToast(`Contract for ${data.clientName} generated and downloaded!`, 'success');
       
-      if (result.email?.simulated) {
-        showToast('Email simulated (configure SMTP in .env)', 'info');
+      // Programmatically trigger download
+      if (result.downloadUrl) {
+        const link = document.createElement('a');
+        link.href = result.downloadUrl;
+        link.download = result.fileName || `contract_${data.clientName}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
       }
 
       updateStatus('Ready', 'ready');

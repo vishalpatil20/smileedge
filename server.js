@@ -20,6 +20,10 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 // Serve static dashboard files
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Serve generated invoices and contracts statically for direct downloading
+app.use('/Invoice', express.static(path.join(__dirname, 'Invoice')));
+app.use('/contract', express.static(path.join(__dirname, 'contract')));
+
 // Helper to sanitize filenames
 function sanitizeFilename(name) {
   return name.replace(/[^a-z0-9]/gi, '_').toLowerCase();
@@ -71,6 +75,8 @@ app.post('/api/generate-invoice', async (req, res) => {
       success: true,
       message: 'Invoice processed successfully!',
       localPath: outputPath,
+      downloadUrl: `/Invoice/${fileName}`,
+      fileName: fileName,
       drive: driveUpload,
       email: emailStatus
     });
@@ -133,6 +139,8 @@ app.post('/api/generate-client-contract', async (req, res) => {
       success: true,
       message: 'Client contract processed successfully!',
       localPath: outputPath,
+      downloadUrl: `/contract/${fileName}`,
+      fileName: fileName,
       clientDrive: clientDriveUpload,
       creatorDrive: creatorDriveUpload,
       email: emailStatus
