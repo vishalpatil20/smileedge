@@ -9,6 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <!-- Client-side PDF Generation & Template Rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ejs@3.1.9/ejs.min.js"></script>
 </head>
 <body>
   <!-- Top Navigation -->
@@ -251,6 +254,750 @@
       <iframe id="previewFrame" class="preview-frame"></iframe>
     </div>
   </div>
+
+  <!-- Embedded EJS Templates for Browser-side Rendering -->
+  <script type="text/template" id="invoiceTemplate">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Invoice - <%= data.invoiceNumber %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.6;
+      background-color: #ffffff;
+      -webkit-print-color-adjust: exact;
+    }
+    .invoice-container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 10px;
+    }
+    
+    /* Top Header Section */
+    .header-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 40px;
+    }
+    .header-table td {
+      vertical-align: top;
+      padding: 0;
+    }
+    .logo-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .logo-img {
+      height: 75px;
+      width: 75px;
+      object-fit: cover;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+      border: 1px solid #e2e8f0;
+    }
+    .logo-container {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.5px;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .logo-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .invoice-title-wrapper {
+      text-align: right;
+    }
+    .invoice-title {
+      font-size: 34px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+    
+    /* Metadata Grid */
+    .meta-table {
+      margin-top: 15px;
+      float: right;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .meta-table td {
+      padding: 4px 0;
+      vertical-align: middle;
+    }
+    .meta-label {
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.5px;
+      padding-right: 20px !important;
+      text-align: right;
+    }
+    .meta-value {
+      font-weight: 700;
+      color: #0f172a;
+      text-align: right;
+    }
+
+    /* Billing Info Grid */
+    .addresses-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 45px;
+    }
+    .addresses-table td {
+      width: 50%;
+      vertical-align: top;
+      padding: 0;
+    }
+    .address-box {
+      padding-right: 30px;
+    }
+    .address-box.bill-to {
+      padding-right: 0;
+      padding-left: 30px;
+      border-left: 1px solid #e2e8f0;
+    }
+    .address-title {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+    .address-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .address-detail {
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    
+    /* Deliverables Table */
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 35px;
+    }
+    .items-table th {
+      border-bottom: 2px solid #0f172a;
+      color: #0f172a;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.8px;
+      padding: 12px 10px;
+      text-align: left;
+    }
+    .items-table th.align-right, .items-table td.align-right {
+      text-align: right;
+    }
+    .items-table td {
+      padding: 16px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #334155;
+      vertical-align: middle;
+    }
+    .item-description {
+      font-weight: 600;
+      color: #0f172a;
+      font-size: 13.5px;
+    }
+    .item-subtext {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 3px;
+    }
+
+    /* Totals Box */
+    .totals-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 50px;
+    }
+    .totals-table td {
+      vertical-align: top;
+      padding: 0;
+    }
+    .totals-box {
+      width: 290px;
+      float: right;
+      background-color: #f8fafc;
+      border-radius: 8px;
+      padding: 15px;
+      border: 1px solid #f1f5f9;
+    }
+    .totals-box table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .totals-box td {
+      padding: 6px 0;
+      font-size: 12.5px;
+      border-bottom: none;
+    }
+    .totals-label {
+      color: #64748b;
+      font-weight: 500;
+    }
+    .totals-value {
+      text-align: right;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .totals-box tr.grand-total-row td {
+      padding-top: 12px;
+      margin-top: 6px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    
+    /* Notes Block */
+    .notes-section {
+      margin-top: 60px;
+      padding-top: 25px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.6;
+    }
+    .notes-title {
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+      font-size: 11px;
+    }
+    
+    /* Footer */
+    .footer {
+      margin-top: 90px;
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="invoice-container">
+    <!-- Header -->
+    <table class="header-table">
+      <tr>
+        <td>
+          <div class="logo-wrapper">
+            <% if (data.logoBase64) { %>
+              <img src="<%= data.logoBase64 %>" class="logo-img" alt="Smile Edge">
+            <% } else { %>
+              <div class="logo-container"><%= data.agencyName || 'Smile Edge' %></div>
+            <% } %>
+            <div class="logo-sub">Smile Edge</div>
+          </div>
+        </td>
+        <td>
+          <div class="invoice-title-wrapper">
+            <h1 class="invoice-title">Invoice</h1>
+            <table class="meta-table">
+              <tr>
+                <td class="meta-label">Invoice No</td>
+                <td class="meta-value"><%= data.invoiceNumber %></td>
+              </tr>
+              <tr>
+                <td class="meta-label">Date</td>
+                <td class="meta-value"><%= data.date %></td>
+              </tr>
+              <tr>
+                <td class="meta-label">Due Date</td>
+                <td class="meta-value"><%= data.dueDate %></td>
+              </tr>
+            </table>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Billing Details -->
+    <table class="addresses-table">
+      <tr>
+        <td>
+          <div class="address-box">
+            <div class="address-title">From</div>
+            <div class="address-name"><%= data.agencyName || 'Smile Edge' %></div>
+            <div class="address-detail">
+              <%= data.agencyAddress || 'Mumbai, India' %><br>
+              Email: <%= data.agencyEmail || 'contact@smileedge.com' %><br>
+              <% if (data.agencyPhone) { %>
+                Phone: <%= data.agencyPhone %><br>
+              <% } %>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div class="address-box bill-to">
+            <div class="address-title">Bill To</div>
+            <div class="address-name"><%= data.clientName %></div>
+            <div class="address-detail">
+              <%= data.clientAddress || 'Client Address' %><br>
+              Email: <%= data.clientEmail %><br>
+              <% if (data.clientPhone) { %>
+                Phone: <%= data.clientPhone %><br>
+              <% } %>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Itemized Deliverables Table -->
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th style="width: 55%;">Deliverable Description</th>
+          <th class="align-right" style="width: 15%;">Rate</th>
+          <th class="align-right" style="width: 10%;">Qty</th>
+          <th class="align-right" style="width: 20%;">Total Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% data.lineItems.forEach(function(item) { %>
+          <tr>
+            <td>
+              <div class="item-description"><%= item.description %></div>
+              <% if (item.subtext) { %>
+                <div class="item-subtext"><%= item.subtext %></div>
+              <% } %>
+            </td>
+            <td class="align-right"><%= data.currencySymbol || '₹' %><%= parseFloat(item.rate).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) %></td>
+            <td class="align-right"><%= item.quantity %></td>
+            <td class="align-right"><%= data.currencySymbol || '₹' %><%= parseFloat(item.amount).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+
+    <!-- Totals Table -->
+    <table class="totals-table">
+      <tr>
+        <td><!-- spacing column --></td>
+        <td>
+          <div class="totals-box">
+            <table>
+              <tr>
+                <td class="totals-label">Subtotal</td>
+                <td class="totals-value"><%= data.currencySymbol || '₹' %><%= parseFloat(data.subtotal).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) %></td>
+              </tr>
+              <% if (data.discount && parseFloat(data.discount) > 0) { %>
+                <tr>
+                  <td class="totals-label">Discount</td>
+                  <td class="totals-value">-<%= data.currencySymbol || '₹' %><%= parseFloat(data.discount).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) %></td>
+                </tr>
+              <% } %>
+              <% if (data.tax && parseFloat(data.tax) > 0) { %>
+                <tr>
+                  <td class="totals-label">Tax / GST (<%= data.taxPercentage || 0 %>%)</td>
+                  <td class="totals-value"><%= data.currencySymbol || '₹' %><%= parseFloat(data.tax).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) %></td>
+                </tr>
+              <% } %>
+              <tr class="grand-total-row">
+                <td class="totals-label">Total Amount Due</td>
+                <td class="totals-value"><%= data.currencySymbol || '₹' %><%= parseFloat(data.total).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) %></td>
+              </tr>
+            </table>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Notes & Bank Info -->
+    <div class="notes-section">
+      <div class="notes-title">Payment Terms & Instructions</div>
+      <p><%= data.notes || 'Please pay the invoice within the due date. Standard bank details or payment link will be sent separately.' %></p>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      Thank you for your business! | <%= data.agencyName || 'Smile Edge' %>
+    </div>
+  </div>
+</body>
+</html>
+  </script>
+
+  <script type="text/template" id="contractTemplate">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>UGC Services Agreement - <%= data.clientName %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      font-size: 13.5px;
+      line-height: 1.6;
+      background-color: #ffffff;
+      -webkit-print-color-adjust: exact;
+    }
+    .contract-container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 10px;
+    }
+    
+    /* Header Section */
+    .contract-header {
+      text-align: center;
+      margin-bottom: 40px;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 30px;
+    }
+    .logo-img {
+      height: 80px;
+      width: 80px;
+      object-fit: cover;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+      border: 1px solid #e2e8f0;
+      margin: 0 auto 15px auto;
+      display: block;
+    }
+    .logo-fallback {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+    }
+    .contract-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 0 0 8px 0;
+    }
+    .contract-subtitle {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    /* Party Info Blocks */
+    .introduction {
+      margin-bottom: 30px;
+      color: #334155;
+    }
+    .parties-grid {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+    .party-block {
+      flex: 1;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 12.5px;
+    }
+    .party-label {
+      font-size: 9px;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+    }
+    .party-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .party-details {
+      color: #475569;
+      line-height: 1.5;
+    }
+    
+    /* Sections styling */
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: uppercase;
+      border-bottom: 1px solid #cbd5e1;
+      margin-top: 35px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+    .section-text {
+      color: #334155;
+      margin-bottom: 15px;
+    }
+    .deliverables-box {
+      background: #f8fafc;
+      padding: 16px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 13px;
+      color: #334155;
+      white-space: pre-line;
+      line-height: 1.6;
+    }
+    .numbered-list {
+      padding-left: 20px;
+      margin-bottom: 15px;
+    }
+    .numbered-list li {
+      margin-bottom: 10px;
+      color: #334155;
+    }
+    .bold-term {
+      font-weight: 700;
+      color: #0f172a;
+      }
+    
+    /* Signatures Section */
+    .signature-section {
+      margin-top: 60px;
+      page-break-inside: avoid;
+    }
+    .signature-intro {
+      font-size: 13px;
+      color: #475569;
+      margin-bottom: 25px;
+    }
+    .signature-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .signature-table td {
+      width: 50%;
+      vertical-align: top;
+      padding-right: 20px;
+    }
+    .signature-table td:last-child {
+      padding-right: 0;
+      padding-left: 20px;
+    }
+    .signature-card {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 20px;
+      height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .signature-meta {
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .meta-bold {
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.5px;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .signature-line {
+      border-bottom: 1px solid #cbd5e1;
+      height: 80px;
+      margin-bottom: 12px;
+      position: relative;
+      background: #ffffff;
+      border-radius: 4px;
+    }
+    .signature-img {
+      max-height: 70px;
+      max-width: 240px;
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .signed-placeholder {
+      line-height: 80px;
+      text-align: center;
+      font-style: italic;
+      color: #94a3b8;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="contract-container">
+    <div class="contract-header">
+      <% if (data.logoBase64) { %>
+        <img src="<%= data.logoBase64 %>" class="logo-img" alt="Smile Edge">
+      <% } else { %>
+        <div class="logo-fallback"><%= data.agencyName || 'Smile Edge' %></div>
+      <% } %>
+      <h1 class="contract-title">UGC Services Agreement</h1>
+      <div class="contract-subtitle">Effective Date: <%= data.contractDate %></div>
+    </div>
+
+    <div class="introduction">
+      <p class="section-text">This User Generated Content (UGC) Services Agreement (the <strong>"Agreement"</strong>) is entered into and made effective as of the date above by and between:</p>
+      
+      <div class="parties-grid">
+        <div class="party-block">
+          <div class="party-label">The Agency</div>
+          <div class="party-name"><%= data.agencyName || 'Smile Edge' %></div>
+          <div class="party-details">
+            Address: <%= data.agencyAddress || 'Mumbai, India' %><br>
+            Email: <%= data.agencyEmail || 'contact@smileedge.com' %>
+          </div>
+        </div>
+
+        <div class="party-block">
+          <div class="party-label">The Client (Brand)</div>
+          <div class="party-name"><%= data.clientName %></div>
+          <div class="party-details">
+            Address: <%= data.clientAddress || 'Client Address' %><br>
+            Email: <%= data.clientEmail %>
+          </div>
+        </div>
+      </div>
+
+      <p class="section-text">WHEREAS, Agency specializes in producing, managing, and delivering creative User Generated Content (UGC) video advertising campaigns; and Client wishes to retain Agency to produce video creative campaign briefs and deliverables as specified below.</p>
+      <p class="section-text">NOW, THEREFORE, in consideration of the mutual covenants contained herein, the parties agree as follows:</p>
+    </div>
+
+    <div class="section-title">1. Scope of Work & Deliverables</div>
+    <p class="section-text">Agency agrees to produce and deliver the following content deliverables to the Client:</p>
+    <div class="deliverables-box">
+      <%= data.deliverables %>
+    </div>
+    <p class="section-text">All deliverables will be produced in vertical 9:16 aspect ratio (standard for TikTok, Instagram Reels, and YouTube Shorts) unless explicitly agreed otherwise in writing.</p>
+
+    <div class="section-title">2. Investment & Payment Terms</div>
+    <ul class="numbered-list">
+      <li><span class="bold-term">Total Campaign Compensation:</span> Client agrees to pay Agency a total sum of <span class="bold-term"><%= data.currencySymbol || '₹' %><%= parseFloat(data.totalInvestment).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></span> for the deliverables outlined in Section 1.</li>
+      <li><span class="bold-term">Payment Schedule:</span> <%= data.paymentSchedule || '100% upfront payment upon signing this Agreement.' %></li>
+      <li><span class="bold-term">Late Payments:</span> Late payments shall accrue interest at a rate of 1.5% per month. Creative production will not commence until the initial scheduled payment has been received and cleared.</li>
+    </ul>
+
+    <div class="section-title">3. Content Approvals & Revisions</div>
+    <ul class="numbered-list">
+      <li><span class="bold-term">Review Window:</span> Client shall have three (3) business days from content draft receipt to review and request visual editing revisions. If no revisions are requested within this window, deliverables are deemed approved and finalized.</li>
+      <li><span class="bold-term">Included Revisions:</span> The total fee includes up to <%= data.revisionsAllowed || 1 %> round(s) of visual editing adjustments (e.g., text, captions, overlays). Creator reshoots are not included unless there is a clear error in following the approved creative brief.</li>
+    </ul>
+
+    <div class="section-title">4. Intellectual Property & Usage Rights</div>
+    <ul class="numbered-list">
+      <li><span class="bold-term">Organic Usage:</span> Upon receipt of full payment, Client is granted a worldwide, perpetual, royalty-free license to post the finalized deliverables organically on Client's owned social media channels.</li>
+      <li><span class="bold-term">Paid Advertising Rights:</span> Client is granted paid advertising usage rights for a period of <%= data.adRightsPeriod || '3 months' %> starting from final delivery. Extended paid usage options can be negotiated in writing.</li>
+      <li><span class="bold-term">Exclusivity:</span> Creators utilized in this campaign are not bound by any brand exclusivity unless explicitly arranged and paid for in an addendum.</li>
+    </ul>
+
+    <div class="section-title">5. Miscellaneous Terms</div>
+    <ul class="numbered-list">
+      <li><span class="bold-term">Termination:</span> Either party may terminate this agreement only if the other party breaches a material term and fails to cure such breach within seven (7) days of receiving written notice.</li>
+      <li><span class="bold-term">Governing Law:</span> This agreement shall be governed by and construed in accordance with the <strong><%= data.governingLaw || 'laws of India' %></strong>.</li>
+    </ul>
+
+    <!-- Signatures -->
+    <div class="signature-section">
+      <p class="signature-intro">IN WITNESS WHEREOF, the parties hereto have executed this Agreement as of the effective date first written above.</p>
+      
+      <table class="signature-table">
+        <tr>
+          <td>
+            <div class="signature-card">
+              <div>
+                <span class="meta-bold">For Agency</span>
+                <div class="signature-line">
+                  <% if (data.signatureAgency) { %>
+                    <img class="signature-img" src="<%= data.signatureAgency %>" alt="Agency Signature">
+                  <% } else { %>
+                    <div class="signed-placeholder">/ Signed Digitally /</div>
+                  <% } %>
+                </div>
+              </div>
+              <div class="signature-meta">
+                Name: <%= data.agencySignerName || 'Agency Signer' %><br>
+                Title: <%= data.agencySignerTitle || 'Director' %><br>
+                Agency: <%= data.agencyName || 'Smile Edge' %>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="signature-card">
+              <div>
+                <span class="meta-bold">For Client</span>
+                <div class="signature-line">
+                  <% if (data.signatureClient) { %>
+                    <img class="signature-img" src="<%= data.signatureClient %>" alt="Client Signature">
+                  <% } else { %>
+                    <div class="signed-placeholder" style="color: #cbd5e1;">Awaiting Signature</div>
+                  <% } %>
+                </div>
+              </div>
+              <div class="signature-meta">
+                Name: <%= data.clientSignerName || 'Client Signer' %><br>
+                Title: <%= data.clientSignerTitle || 'Representative' %><br>
+                Client: <%= data.clientName %>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
+  </script>
 
   <script src="app.js"></script>
 </body>
